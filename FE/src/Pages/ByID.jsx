@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
-const ByID = ({ selectedRecord, fetchById }) => {
+const ByID = ({ selectedRecord }) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();

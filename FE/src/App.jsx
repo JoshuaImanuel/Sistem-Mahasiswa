@@ -36,22 +36,20 @@ const App = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // --- [BARU] FUNGSI PENCARIAN (Untuk Tabel) ---
   const cariData = async (keyword) => {
-    // 1. Jika input kosong, kembalikan ke "Ambil Semua Data"
+    // 1. Ambil Semua Data
     if (!keyword || keyword.trim() === '') {
       ambilData();
       return;
     }
 
     try {
-      // 2. Tentukan URL (Saat ini logika khusus ID)
-      // Pastikan backend read_by_id.php mendukung parameter ?id=...
+      // 2. Tentukan URL 
       const url = `${BASE_URL}/read_by_id.php?id=${keyword}`;
 
       const response = await fetch(url);
       
-      // Jika data tidak ditemukan (biasanya 404), kosongkan tabel
+      // Jika data tidak ditemukan kosongkan tabel
       if (response.status === 404) {
         setDataMahasiswa([]);
         return;
@@ -61,7 +59,6 @@ const App = () => {
 
       // 3. Update State Tabel
       if (result.status === 'success' && result.data) {
-        // PENTING: Bungkus data object menjadi array agar Tabel.jsx bisa merender (.map)
         const dataArray = Array.isArray(result.data) ? result.data : [result.data];
         setDataMahasiswa(dataArray);
       } else {
@@ -88,18 +85,21 @@ const App = () => {
       });
       const result = await response.json();
       
+      // LOGIKA KONFIRMASI
       if (result.status === 'success') {
-        ambilData();
-        navigate('/'); // Pindah ke halaman tabel (Home)
+        alert('Data berhasil ditambahkan!'); // Menampilkan popup konfirmasi sukses
+        ambilData(); // Memperbarui data di state
+        navigate('/'); // Kembali ke halaman utama
       } else {
         alert('Gagal: ' + result.message);
       }
     } catch (error) {
       console.error("Error:", error);
+      alert('Terjadi kesalahan pada sistem.');
     }
   };
 
-  // --- 5. READ BY ID (Untuk Halaman Detail / View) ---
+  // --- 5. READ BY ID
   const getById = async (id) => {
     try {
       const response = await fetch(`${BASE_URL}/read_by_id.php?id=${id}`);
@@ -166,7 +166,7 @@ const App = () => {
             <Tampilkan 
               data={dataMahasiswa} 
               hapusData={hapusData} 
-              onSearch={cariData} // <--- PROPS BARU: Sambungkan fungsi pencarian ke sini
+              onSearch={cariData}
             />
           } 
         />
