@@ -1,6 +1,6 @@
 // src/Components/navbar.jsx
 import React from 'react';
-import { useNavigate } from 'react-router-dom'; // Pake ini
+import { useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
   const navigate = useNavigate();

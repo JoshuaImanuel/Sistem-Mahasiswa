@@ -1,59 +1,50 @@
+// src/Pages/Tampilkan.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Tabel from '../Components/Tabel';
 
-const Tampilkan = ({ data, hapusData, mulaiEdit }) => {
-  const [searchId, setSearchId] = useState('');
-  const [error, setError] = useState(null);
-  const navigate = useNavigate();
+// Menerima props 'onSearch' yang dikirim dari App.jsx
+const Tampilkan = ({ data, hapusData, onSearch }) => {
+  const [keyword, setKeyword] = useState('');
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
-    setError(null);
-    if (!searchId) {
-      setError('Masukkan ID terlebih dahulu');
-      return;
-    }
-    if (!/^[0-9]+$/.test(searchId)) {
-      setError('ID harus berupa angka');
-      return;
-    }
-
-    try {
-      // Use fetch function provided by App (centralized)
-      const res = await fetchById(searchId);
-      if (res.success) {
-        navigate(`/view/${searchId}`);
-      } else {
-        setError(res.message || 'Data tidak ditemukan');
-      }
-    } catch (err) {
-      setError('Gagal menghubungi server');
+  const handleSearch = (e) => {
+    e.preventDefault(); // Mencegah reload halaman saat enter
+    
+    // Panggil fungsi cariData milik App.jsx
+    // Ini akan memicu App.jsx untuk mengambil data baru dan mengupdate tabel
+    if (onSearch) {
+      onSearch(keyword); 
     }
   };
 
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">
-        Daftar Mahasiswa
-      </h2>
+      <div className="flex justify-between items-center mb-4 border-b pb-2">
+        <h2 className="text-2xl font-bold text-gray-800">
+          Daftar Mahasiswa
+        </h2>
+      </div>
 
-      <form onSubmit={handleSearch} className="flex gap-2 mb-4">
+      {/* Form Pencarian */}
+      <form onSubmit={handleSearch} className="flex gap-2 mb-6">
         <input
           type="text"
-          placeholder="Cari by ID..."
-          value={searchId}
-          onChange={(e) => setSearchId(e.target.value)}
-          className="border p-2 rounded w-40"
+          placeholder="Cari ID (Angka)..."
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          className="border border-gray-300 p-2 rounded w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow"
         />
-        <button className="bg-indigo-600 text-white px-3 py-2 rounded">Cari</button>
-        {error && <p className="text-red-600 ml-3">{error}</p>}
+        <button 
+          type="submit" 
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded font-medium transition-colors shadow-sm"
+        >
+          Cari
+        </button>
       </form>
 
+      {/* Tabel: Hanya menampilkan data yang diterima dari props */}
       <Tabel 
         data={data} 
         hapusData={hapusData} 
-        mulaiEdit={mulaiEdit} 
       />
     </div>
   );
