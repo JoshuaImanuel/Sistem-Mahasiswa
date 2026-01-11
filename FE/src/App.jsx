@@ -6,14 +6,30 @@ import Tampilkan from './Pages/Tampilkan';
 import Input from './Pages/Input';
 import Edit from './Pages/Edit';
 import ByID from './Pages/ByID';
+import Modal from './Components/Modal'; 
+import Dashboard from './Pages/Dashboard'; // [BARU] Import Halaman Dashboard
 
 const App = () => {
   const [dataMahasiswa, setDataMahasiswa] = useState([]);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const navigate = useNavigate();
   
-  // Pastikan URL ini sesuai dengan lokasi folder backend di XAMPP/htdocs Anda
+  // URL Backend
   const BASE_URL = 'http://localhost/pweb/BE';
+
+  // --- STATE UNTUK MODAL POPUP ---
+  const [modal, setModal] = useState({
+    isOpen: false,
+    type: 'success', 
+    title: '',
+    message: '',
+    onConfirm: null, 
+  });
+
+  // Fungsi untuk menutup modal
+  const closeModal = () => {
+    setModal({ ...modal, isOpen: false });
+  };
 
   // --- 1. READ (Ambil Semua Data) ---
   const ambilData = async () => {
@@ -37,19 +53,14 @@ const App = () => {
   }, []);
 
   const cariData = async (keyword) => {
-    // 1. Ambil Semua Data
     if (!keyword || keyword.trim() === '') {
       ambilData();
       return;
     }
-
     try {
-      // 2. Tentukan URL 
       const url = `${BASE_URL}/read_by_id.php?id=${keyword}`;
-
       const response = await fetch(url);
       
-      // Jika data tidak ditemukan kosongkan tabel
       if (response.status === 404) {
         setDataMahasiswa([]);
         return;
@@ -57,21 +68,19 @@ const App = () => {
 
       const result = await response.json();
 
-      // 3. Update State Tabel
       if (result.status === 'success' && result.data) {
         const dataArray = Array.isArray(result.data) ? result.data : [result.data];
         setDataMahasiswa(dataArray);
       } else {
         setDataMahasiswa([]);
       }
-
     } catch (error) {
       console.error("Error saat mencari:", error);
-      setDataMahasiswa([]); // Kosongkan tabel jika error koneksi
+      setDataMahasiswa([]);
     }
   };
 
-  // --- 2. CREATE ---
+  // --- 2. CREATE (DENGAN POPUP SUKSES) ---
   const tambahData = async (formInput) => {
     try {
       const formData = new FormData();
@@ -85,21 +94,42 @@ const App = () => {
       });
       const result = await response.json();
       
-      // LOGIKA KONFIRMASI
       if (result.status === 'success') {
-        alert('Data berhasil ditambahkan!'); // Menampilkan popup konfirmasi sukses
-        ambilData(); // Memperbarui data di state
-        navigate('/'); // Kembali ke halaman utama
+        // Refresh data
+        ambilData();
+        // Arahkan ke halaman Tabel Data (bukan home lagi)
+        navigate('/data'); 
+
+        setModal({
+          isOpen: true,
+          type: 'success',
+          title: 'Berhasil!',
+          message: 'Data mahasiswa berhasil ditambahkan ke sistem.',
+          onConfirm: closeModal 
+        });
+
       } else {
-        alert('Gagal: ' + result.message);
+        setModal({
+            isOpen: true,
+            type: 'danger',
+            title: 'Gagal',
+            message: result.message,
+            onConfirm: closeModal
+        });
       }
     } catch (error) {
       console.error("Error:", error);
-      alert('Terjadi kesalahan pada sistem.');
+      setModal({
+          isOpen: true,
+          type: 'danger',
+          title: 'Error Sistem',
+          message: 'Terjadi kesalahan koneksi ke server.',
+          onConfirm: closeModal
+      });
     }
   };
 
-  // --- 5. READ BY ID
+  // --- 5. READ BY ID ---
   const getById = async (id) => {
     try {
       const response = await fetch(`${BASE_URL}/read_by_id.php?id=${id}`);
@@ -117,25 +147,45 @@ const App = () => {
     }
   };
 
-  // --- 3. DELETE ---
-  const hapusData = async (id) => {
-    if (window.confirm('Yakin hapus?')) {
-      try {
-        const response = await fetch(`${BASE_URL}/delete.php?id=${id}`, {
-          method: 'DELETE',
-        });
-        const result = await response.json();
-        if (result.status === 'success') {
-          // Refresh data (bisa panggil ambilData atau cariData tergantung kondisi)
-          ambilData();
-        }
-      } catch (error) {
-        console.error("Error:", error);
+  // --- 3. DELETE (DENGAN MODAL) ---
+  const eksekusiHapus = async (id) => {
+    try {
+      const response = await fetch(`${BASE_URL}/delete.php?id=${id}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+      
+      if (result.status === 'success') {
+        ambilData(); 
+        closeModal(); 
+        
+        setTimeout(() => {
+          setModal({
+            isOpen: true,
+            type: 'success',
+            title: 'Terhapus',
+            message: 'Data telah berhasil dihapus.',
+            onConfirm: closeModal
+          });
+        }, 300);
       }
+    } catch (error) {
+      console.error("Error:", error);
+      closeModal();
     }
   };
 
-  // --- 4. UPDATE ---
+  const konfirmasiHapus = (id) => {
+    setModal({
+      isOpen: true,
+      type: 'danger', 
+      title: 'Konfirmasi Penghapusan',
+      message: 'Apakah Anda yakin ingin menghapus data ini? Tindakan tidak bisa dibatalkan.',
+      onConfirm: () => eksekusiHapus(id) 
+    });
+  };
+
+  // --- 4. UPDATE (DENGAN POPUP SUKSES) ---
   const simpanEdit = async (formInput) => {
     try {
       const response = await fetch(`${BASE_URL}/update.php?id=${formInput.id}`, {
@@ -147,9 +197,24 @@ const App = () => {
       
       if (result.status === 'success') {
         ambilData();
-        navigate('/'); 
+        // Arahkan ke halaman Tabel Data
+        navigate('/data'); 
+        
+        setModal({
+          isOpen: true,
+          type: 'success',
+          title: 'Update Berhasil',
+          message: 'Data mahasiswa telah diperbarui.',
+          onConfirm: closeModal
+        });
       } else {
-        alert('Gagal update: ' + result.message);
+        setModal({
+            isOpen: true,
+            type: 'danger',
+            title: 'Gagal Update',
+            message: result.message,
+            onConfirm: closeModal
+        });
       }
     } catch (error) {
       console.error("Error:", error);
@@ -158,32 +223,48 @@ const App = () => {
 
   return (
     <MainLayout>
+      
+      <Modal 
+        isOpen={modal.isOpen}
+        type={modal.type}
+        title={modal.title}
+        message={modal.message}
+        onConfirm={modal.onConfirm}
+        onCancel={closeModal}
+      />
+
       <Routes>
-        {/* Rute 1: Halaman Tabel */}
+        {/* Rute 1: Dashboard / Home (Biodata) */}
         <Route 
-          path="/" 
+            path="/" 
+            element={<Dashboard />} 
+        />
+
+        {/* Rute 2: Halaman Tabel Data (Dipindah ke /data) */}
+        <Route 
+          path="/data" 
           element={
             <Tampilkan 
               data={dataMahasiswa} 
-              hapusData={hapusData} 
+              hapusData={konfirmasiHapus} 
               onSearch={cariData}
             />
           } 
         />
         
-        {/* Rute 2: Halaman Tambah */}
+        {/* Rute 3: Halaman Tambah */}
         <Route 
           path="/input" 
           element={<Input tambahData={tambahData} />} 
         />
 
-        {/* Rute 3: Halaman Edit */}
+        {/* Rute 4: Halaman Edit */}
         <Route 
           path="/edit" 
           element={<Edit simpanEdit={simpanEdit} />} 
         />
 
-        {/* Rute 4: Halaman View by ID */}
+        {/* Rute 5: Halaman View by ID */}
         <Route
           path="/view/:id"
           element={<ByID selectedRecord={selectedRecord} fetchById={getById} />}

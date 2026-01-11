@@ -7,10 +7,8 @@ const Tampilkan = ({ data, hapusData, onSearch }) => {
   const [keyword, setKeyword] = useState('');
 
   const handleSearch = (e) => {
-    e.preventDefault(); // Mencegah reload halaman saat enter
+    e.preventDefault(); 
     
-    // Panggil fungsi cariData milik App.jsx
-    // Ini akan memicu App.jsx untuk mengambil data baru dan mengupdate tabel
     if (onSearch) {
       onSearch(keyword); 
     }

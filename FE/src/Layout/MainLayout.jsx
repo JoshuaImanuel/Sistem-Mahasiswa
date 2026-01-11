@@ -1,20 +1,20 @@
+// src/Layout/MainLayout.jsx
 import React from 'react';
-// Pastikan nama file ini sesuai persis (besar/kecil hurufnya)
-import Navbar from '../Components/navbar'; 
-import Footer from '../Components/footer'; 
+import Navbar from '../Components/navbar'; // Sesuaikan huruf besar/kecil file Anda
+import Footer from '../Components/footer'; // Import footer yang sudah Anda punya
 
-const MainLayout = ({ children, setHalaman }) => {
+const MainLayout = ({ children }) => {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-100 font-sans">
-      {/* Navbar di atas */}
-      <Navbar setHalaman={setHalaman} />
-      
-      {/* Konten Halaman (Berubah-ubah) */}
-      <main className="flex-grow container mx-auto px-4 py-8">
+    <div className="flex flex-col min-h-screen bg-gray-50 font-sans">
+      {/* Navbar di paling atas */}
+      <Navbar />
+
+      {/* Konten Utama (Tengah) */}
+      <main className="flex-grow w-full max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
         {children}
       </main>
 
-      {/* Footer di bawah */}
+      {/* Footer di paling bawah */}
       <Footer />
     </div>
   );
