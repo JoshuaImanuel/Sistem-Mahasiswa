@@ -66,8 +66,7 @@ const Tabel = ({ data, hapusData }) => {
                   </td>
                 </tr>
 
-                {/* --- BAGIAN YANG DIPERBAIKI --- */}
-                {/* Menampilkan detail dalam satu kotak penuh (tidak terpisah) */}
+                {/* Menampilkan detail dalam satu kotak penuh */}
                 {hoveredId === mhs.id && (
                   <tr className="bg-gray-50">
                     <td colSpan="5" className="p-4 border-b">
@@ -76,7 +75,7 @@ const Tabel = ({ data, hapusData }) => {
                           Detail Informasi Lengkap
                         </h4>
                         
-                        {/* Menggunakan Grid 4 kolom agar data berjejer rapi ke samping */}
+                        {/* Menggunakan Grid 4 kolom */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                           <div>
                             <span className="block text-gray-400 text-xs">NAMA LENGKAP</span>
